@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   format.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
@@ -24,6 +35,12 @@ static int	put_num(char *buf, long n)
 		i++;
 	}
 	return (len);
+}
+
+void	put_err(const char *msg)
+{
+	if (write(2, msg, strlen(msg)) < 0)
+		return ;
 }
 
 int	build_line(char *buf, long ts, int id, const char *msg)

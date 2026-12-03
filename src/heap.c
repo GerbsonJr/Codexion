@@ -1,11 +1,28 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   heap.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
+/*
+** Priority order of the queues (smaller = served first).
+** Different keys: smaller key wins (fifo: arrival number,
+** edf: burnout deadline).
+** EDF tie-breaker (equal deadlines): LOWER coder_id wins.
+*/
 int	req_less(const t_req *a, const t_req *b)
 {
 	if (a->key != b->key)
 		return (a->key < b->key);
-	return (a->seq < b->seq);
+	return (a->id < b->id);
 }
 
 int	heap_init(t_heap *h, int cap)

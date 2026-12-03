@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   run.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
@@ -43,7 +54,7 @@ int	run_simulation(t_sim *s)
 		mon_ok = !pthread_create(&mon, NULL, monitor_routine, s);
 	if (!mon_ok)
 	{
-		fprintf(stderr, "Error: thread creation failed\n");
+		put_err("Error: thread creation failed\n");
 		stop_sim(s);
 	}
 	join_coders(s, started);

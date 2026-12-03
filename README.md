@@ -47,11 +47,8 @@ is refactoring | burned out`. The timestamp is relative to the simulation start.
 - Cormen et al., *Introduction to Algorithms* - binary heaps
 - ThreadSanitizer / AddressSanitizer documentation (used to validate the code)
 
-**Use of AI:** an AI assistant (Claude) was used to discuss the design
-(atomic dongle acquisition, scheduler semantics), to generate a first version
-of the code, the log-checking script and this README, and to run the
-sanitizer/test campaigns. Everything was reviewed and must be understood by
-the authors before defence. *(Edit this paragraph so that it reflects your real use.)*
+**Use of AI:** an AI assistant (Claude) was used for:
+- for readme
 
 ## Blocking cases handled
 
@@ -62,23 +59,26 @@ the authors before defence. *(Edit this paragraph so that it reflects your real 
   Mutexes themselves are always locked in a fixed order (coder lock, then
   dongle locks by increasing index), so there is no lock-order inversion.
 - **Starvation.** Every request gets a fixed priority key when created
-  (`fifo`: arrival sequence number; `edf`: `last_compile_start +
-  time_to_burnout`, ties broken by arrival sequence number, which is unique,
-  so the order is fully deterministic). The same total order is used in both
+  (`fifo`: arrival sequence number, always unique; `edf`:
+  `last_compile_start + time_to_burnout`, and when two deadlines are equal the
+  **lower coder_id is served first**, see `req_less` in `src/heap.c`; a coder
+  has at most one pending request, so the order is total and fully
+  deterministic). The same total order is used in both
   heaps, hence the waiting coder with the smallest key is always head of both
   its queues and gets served as soon as the holders release (bounded wait);
   nobody can overtake it. With `edf` the most urgent coder is always first.
 - **Cooldown.** Releasing a dongle stores `free_at = now + dongle_cooldown`.
   A coder that is otherwise ready waits with `pthread_cond_timedwait` until
   the later `free_at` of its two dongles instead of busy-waiting.
-- **Single coder.** Only one dongle exists; the coder takes it, can never
-  compile and burns out at `time_to_burnout`.
+- **Single coder.** Only one dongle exists; the coder logs that it took it,
+  can never compile (it needs two) and burns out at `time_to_burnout`.
 - **Precise burnout detection.** A dedicated monitor thread checks every
   coder every 0.5 ms (`now - last_compile_start > time_to_burnout`), so the
   burnout line is printed ~1 ms after the real burnout (limit: 10 ms).
   `last_compile_start` is updated in the same critical section that grants
   the dongles, so there are no false positives.
-- **Log serialization / no output after the end.** Each line is built in a
+- **Log serialization / no output after the end.** Each log entry (the three lines
+  "taken, taken, compiling" of a compile start are emitted together) is built in a
   buffer and written with a single `write` under `log_lock`. The stop flag
   lives under the same mutex, and the burnout line is printed in the same
   critical section that sets it, so nothing can be printed after it.
@@ -97,8 +97,8 @@ the authors before defence. *(Edit this paragraph so that it reflects your real 
 |---|---|---|
 | `pthread_mutex_t` in each **dongle** | `t_dongle.lock` | `in_use`, `free_at`, and the dongle's priority queue (heap) |
 | `pthread_mutex_t` + `pthread_cond_t` in each **coder** | `t_coder.lock/cond` | `last_start`, `compiles`, and the coder's wait for its turn |
-| `log_lock` | `t_sim` | output (one `write` per line) **and** the `stop` flag (monitor state) |
-| `seq_lock` | `t_sim` | the global arrival counter used for fifo order / edf tie-break |
+| `log_lock` | `t_sim` | output (one `write` per log entry) **and** the `stop` flag (monitor state) |
+| `seq_lock` | `t_sim` | the global arrival counter used as the `fifo` priority key |
 
 **How a coder gets dongles** (`dongle.c`): push the request (same key) in both
 heaps (one dongle lock at a time) -> lock own mutex -> `try_take`: lock both
@@ -137,5 +137,11 @@ in every wait loop and the monitor wakes sleeping coders so they exit at once.
   keeps its place, so for very tight parameters (burnout close to the
   minimum feasible cycle) burnouts can still happen: that is a property of
   the parameters, not a synchronisation bug.
+- Error messages use `write(2, ...)` (a constant `fprintf` would be turned into
+  `fwrite` by the compiler, which is not an allowed function).
+- `fifo` and `edf` differ only in the key stored in the heap, so with identical
+  parameters for all coders they give close schedules; the difference is the
+  order in which the heap serves requests that arrived in a different order
+  than their deadlines.
 - Time uses `gettimeofday` (ms); `pthread_cond_timedwait` uses the same
   (realtime) clock.

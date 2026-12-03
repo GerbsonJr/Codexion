@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   coder.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
@@ -11,9 +22,7 @@ static void	*lonely(t_coder *c)
 
 static void	compile_cycle(t_coder *c)
 {
-	log_state(c, "has taken a dongle");
-	log_state(c, "has taken a dongle");
-	log_state(c, "is compiling");
+	log_compile(c);
 	ms_sleep(c->sim, c->sim->cfg.compile);
 	release(c);
 	pthread_mutex_lock(&c->lock);

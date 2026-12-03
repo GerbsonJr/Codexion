@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   codexion.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: login <login@student.42.fr>                +#+  +:+       +#+        */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2026/10/12 12:00:00 by login             #+#    #+#             */
-/*   Updated: 2026/10/12 12:00:00 by login            ###   ########.fr       */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,6 @@ typedef struct s_cfg
 typedef struct s_req
 {
 	long	key;
-	long	seq;
 	int		id;
 }	t_req;
 
@@ -104,8 +103,10 @@ void	sift_up(t_heap *h, int i);
 void	sift_down(t_heap *h, int i);
 long	get_time_ms(void);
 void	ms_sleep(t_sim *s, long ms);
+void	put_err(const char *msg);
 int		build_line(char *buf, long ts, int id, const char *msg);
 void	log_state(t_coder *c, const char *msg);
+void	log_compile(t_coder *c);
 void	log_burnout(t_coder *c);
 int		is_stopped(t_sim *s);
 void	stop_sim(t_sim *s);

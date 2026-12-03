@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   request.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
@@ -24,10 +35,10 @@ void	push_requests(t_coder *c)
 	t_req	r;
 
 	r.id = c->id;
-	r.seq = next_seq(c->sim);
-	r.key = r.seq;
 	if (c->sim->cfg.policy == EDF)
 		r.key = c->last_start + c->sim->cfg.burnout;
+	else
+		r.key = next_seq(c->sim);
 	push_one(c->first, r);
 	push_one(c->second, r);
 }

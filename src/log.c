@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   log.c                                              :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: gmateus- <gmateus@student.42lisboa.com>    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2026/11/18 14:50:54 by gmateus-          #+#    #+#             */
+/*   Updated: 2026/11/18 14:50:54 by gmateus-         ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "codexion.h"
 
@@ -10,6 +21,25 @@ void	log_state(t_coder *c, const char *msg)
 	if (!c->sim->stop)
 	{
 		len = build_line(buf, get_time_ms() - c->sim->start, c->id, msg);
+		if (write(1, buf, len) < 0)
+			c->sim->stop = 1;
+	}
+	pthread_mutex_unlock(&c->sim->log_lock);
+}
+
+void	log_compile(t_coder *c)
+{
+	char	buf[288];
+	long	ts;
+	int		len;
+
+	pthread_mutex_lock(&c->sim->log_lock);
+	if (!c->sim->stop)
+	{
+		ts = get_time_ms() - c->sim->start;
+		len = build_line(buf, ts, c->id, "has taken a dongle");
+		len += build_line(buf + len, ts, c->id, "has taken a dongle");
+		len += build_line(buf + len, ts, c->id, "is compiling");
 		if (write(1, buf, len) < 0)
 			c->sim->stop = 1;
 	}
