@@ -27,4 +27,7 @@ fclean: clean
 
 re: fclean all
 
-.PHONY: all clean fclean re
+val:
+	valgrind --leak-check=full --show-leak-kinds=all --track-origins=yes ./codexion 5 1500 200 200 200 5 100 fifo
+
+.PHONY: all clean fclean re val
